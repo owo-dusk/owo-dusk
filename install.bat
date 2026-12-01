@@ -199,7 +199,7 @@ for /f "delims=" %%W in ('where python 2^>nul') do (
     if not defined PY_CMD (
         echo %%W | findstr /i "WindowsApps" >nul 2>&1
         if errorlevel 1 (
-            for /f "delims=" %%P in ('"%%W" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do (
+            for /f "delims=" %%P in ('call "%%W" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do (
                 set "PY_CMD=%%W"
             )
         )
@@ -210,13 +210,13 @@ if defined PY_CMD exit /b 0
 :: 3) Check Windows Registry (finds official installs not added to PATH)
 for /f "tokens=2*" %%A in ('reg query "HKCU\Software\Python\PythonCore" /s /v InstallPath 2^>nul ^| findstr /i "REG_SZ"') do (
     if exist "%%B\python.exe" (
-        for /f "delims=" %%P in ('"%%B\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%B\python.exe"
+        for /f "delims=" %%P in ('call "%%B\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%B\python.exe"
         if defined PY_CMD goto :prompt_add_path
     )
 )
 for /f "tokens=2*" %%A in ('reg query "HKLM\Software\Python\PythonCore" /s /v InstallPath 2^>nul ^| findstr /i "REG_SZ"') do (
     if exist "%%B\python.exe" (
-        for /f "delims=" %%P in ('"%%B\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%B\python.exe"
+        for /f "delims=" %%P in ('call "%%B\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%B\python.exe"
         if defined PY_CMD goto :prompt_add_path
     )
 )
@@ -225,20 +225,20 @@ for /f "tokens=2*" %%A in ('reg query "HKLM\Software\Python\PythonCore" /s /v In
 :: Per-user installation directory (default installer location when non-admin)
 for /d %%D in ("%LOCALAPPDATA%\Programs\Python\Python*") do (
     if exist "%%D\python.exe" (
-        for /f "delims=" %%P in ('"%%D\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%D\python.exe"
+        for /f "delims=" %%P in ('call "%%D\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%D\python.exe"
         if defined PY_CMD goto :prompt_add_path
     )
 )
 :: System-wide installation directories
 for /d %%D in ("%ProgramFiles%\Python*") do (
     if exist "%%D\python.exe" (
-        for /f "delims=" %%P in ('"%%D\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%D\python.exe"
+        for /f "delims=" %%P in ('call "%%D\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%D\python.exe"
         if defined PY_CMD goto :prompt_add_path
     )
 )
 for /d %%D in ("%ProgramFiles(x86)%\Python*") do (
     if exist "%%D\python.exe" (
-        for /f "delims=" %%P in ('"%%D\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%D\python.exe"
+        for /f "delims=" %%P in ('call "%%D\python.exe" -c "import sys; sys.version_info >= (%MIN_PYTHON_VERSION:.=, %) and print(sys.executable)" 2^>nul') do set "PY_CMD=%%D\python.exe"
         if defined PY_CMD goto :prompt_add_path
     )
 )
