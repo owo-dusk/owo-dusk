@@ -23,12 +23,12 @@ except Exception:
     pass
 
 
-def load_json_dict(file_path="config/captcha.toml"):
+def load_captcha_configuration(file_path="config/captcha.toml"):
     with open(file_path, "rb") as config_file:
         return tomllib.load(config_file)
 
 
-cap_cnf_dict = load_json_dict()
+cap_cnf_dict = load_captcha_configuration()
 
 print(
     f"{COLORS.BOLD_GREEN}Welcome to OwO-Dusk\nThis setup will guide you through with the setup of OwO-Dusk\nThank you for your trust in OwO-Dusk <3{COLORS.RESET}"
