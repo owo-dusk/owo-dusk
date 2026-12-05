@@ -6,11 +6,13 @@ __pycache__/
 # C extensions
 *.so
 
-# Distribution / packaging
+# Distribution / packaging / PyInstaller
 .Python
 build/
 develop-eggs/
-dist/
+/dist/
+frontend/dist/
+!website/dist/
 downloads/
 eggs/
 .eggs/
@@ -24,10 +26,6 @@ wheels/
 .installed.cfg
 *.egg
 
-# PyInstaller
-# Usually contains the executable
-dist/
-
 # Virtual environments
 venv/
 ENV/
@@ -37,88 +35,69 @@ env/
 .env/
 .virtualenv/
 
-# pipenv
+# Python dependency lockfiles (keep if using pipenv/poetry, otherwise ignore)
 Pipfile.lock
-
-# Poetry
 poetry.lock
 
-# Pyre type checker
+# Type checkers & test coverage
 .pyre/
-
-# mypy
 .mypy_cache/
 .dmypy.json
 dmypy.json
-
-# Pytype
 .pytype/
-
-# Cython debug symbols
 cython_debug/
-
-# Coverage reports
 htmlcov/
 .tox/
 .nox/
 .coverage
 .coverage.*
-.cache
+.cache/
 nosetests.xml
 coverage.xml
 *.cover
 *.py,cover
-
-# pytest
-.cache/
 .pytest_cache/
-
-# Unit test / coverage reports
 junit-*.xml
 
 # Sphinx documentation
 docs/_build/
-build/
-
-# PyCharm
-.idea/
-
-# VSCode
-.vscode/
-*.code-workspace
-
-# macOS
-.DS_Store
-
-# Windows
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Backup files
-*.bak
-*.swp
-*~
-
-# Logs
-*.log
-
-# dotenv
-.env
-.env.*
 
 # Jupyter Notebook
 .ipynb_checkpoints/
 
-# SQLite databases
+# SQLite databases & local config
 *.sqlite3
 *.sqlite
 *.db
-
-# Local configuration
 *.local
 
-# Error svg files
-*.svg
+# Error SVG exports (scoped so frontend SVGs stay tracked)
+# Adjust folder path if your error SVGs save somewhere specific
+errors/*.svg
 
+# Frontend (SvelteKit / Vite / Bun)
+node_modules/
+.svelte-kit/
+.vite/
 
+# Local environment & logs
+.env
+.env.*
+!.env.example
+*.log
+
+# IDEs & Editors
+.idea/
+*.code-workspace
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# OS & Backup files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.bak
+*.swp
+*~

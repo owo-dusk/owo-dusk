@@ -119,7 +119,7 @@ def _upload_error_image():
     # Yes, the override is intended. Perhaps later we can use
     # a proper place for the errors so that previous errors are
     # only cleared after an proper interval
-    filename = "error.svg"
+    filename = "errors/error.svg"
     full_path = Path(filename).resolve()
 
     # Save Error as SVG and clear error
