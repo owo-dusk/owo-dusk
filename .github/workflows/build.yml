@@ -1,0 +1,48 @@
+name: Build Dashboard
+
+on:
+  push:
+    branches:
+      # NOTE: Only make changes to website dashboard via development branch
+      # And only commit changes from development branch to main once build complete.
+      - development
+    paths:
+      - "frontend/**"
+      - ".github/workflows/build-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Build static dashboard
+        working-directory: frontend
+        run: bun run build
+
+      - name: Commit compiled bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add website/dist
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(dashboard): build static bundle [skip ci]"
+            git push
+          fi

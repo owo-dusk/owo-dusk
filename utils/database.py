@@ -52,10 +52,10 @@ def create_database(db_path="utils/data/db.sqlite"):
         "CREATE TABLE IF NOT EXISTS cowoncy_earnings (user_id TEXT, hour INTEGER, earnings INTEGER, PRIMARY KEY (user_id, hour))"
     )
     c.execute(
-        "CREATE TABLE IF NOT EXISTS gamble_winrate (hour INTEGER PRIMARY KEY, wins INTEGER, losses INTEGER, net INTEGER)"
+        "CREATE TABLE IF NOT EXISTS gamble_stats (hour INTEGER PRIMARY KEY, wins INTEGER, losses INTEGER)"
     )
     c.execute(
-        "CREATE TABLE IF NOT EXISTS user_stats (user_id TEXT PRIMARY KEY, daily REAL, lottery REAL, cookie REAL, giveaways REAL, captchas INTEGER, cowoncy INTEGER, boss REAL, boss_ticket INTEGER)"
+        "CREATE TABLE IF NOT EXISTS user_stats (user_id TEXT PRIMARY KEY, avatar_url TEXT, username TEXT, daily REAL, lottery REAL, cookie REAL, giveaways REAL, captchas INTEGER, cowoncy INTEGER, boss REAL, boss_ticket INTEGER)"
     )
     c.execute(
         "CREATE TABLE IF NOT EXISTS meta_data (key TEXT PRIMARY KEY, value INTEGER)"
@@ -70,18 +70,18 @@ def create_database(db_path="utils/data/db.sqlite"):
     c.execute("PRAGMA journal_mode=WAL;")
 
     # Populate
-    # -- gamble_winrate
+    # -- gamble_stats
     for hr in range(24):
         # hour does not have 24 in 24 hr format!!
         c.execute(
-            "INSERT OR IGNORE INTO gamble_winrate (hour, wins, losses, net) VALUES (?, ?, ?, ?)",
-            (hr, 0, 0, 0),
+            "INSERT OR IGNORE INTO gamble_stats (hour, wins, losses) VALUES (?, ?, ?)",
+            (hr, 0, 0),
         )
 
     # -- meta data
     c.execute(
         "INSERT OR IGNORE INTO meta_data (key, value) VALUES (?, ?)",
-        ("gamble_winrate_last_checked", 0),
+        ("gamble_stats_last_checked", 0),
     )
     c.execute(
         "INSERT OR IGNORE INTO meta_data (key, value) VALUES (?, ?)",

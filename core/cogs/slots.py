@@ -194,8 +194,9 @@ class Slots(BaseCog):
                     f"lost {match} in slots, net profit - {self.bot.stats.gain_or_lose}",
                     "#993f3f",
                 )
+                self.bot.db.update_gamble_db("losses", match)
                 await self.start_slots()
-                self.bot.db.update_gamble_db("losses")
+                
             else:
                 if (
                     "<:eggplant:417475705719226369>" in after.content.lower()
@@ -223,8 +224,9 @@ class Slots(BaseCog):
                         f"won {won_match} in slots, net profit - {self.bot.stats.gain_or_lose}",
                         "#536448",
                     )
+                    self.bot.db.update_gamble_db("wins", profit)
                     await self.start_slots()
-                    self.bot.db.update_gamble_db("wins")
+                    
 
 
 async def setup(bot):

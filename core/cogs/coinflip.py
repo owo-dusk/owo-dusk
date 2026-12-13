@@ -196,8 +196,9 @@ class Coinflip(BaseCog):
                         f"lost {match} in cf, net profit - {self.bot.stats.gain_or_lose}",
                         "#993f3f",
                     )
+                    self.bot.db.update_gamble_db("losses", match)
                     await self.start_cf()
-                    self.bot.db.update_gamble_db("losses")
+                    
                 else:
                     won_match = int(
                         re.search(won_pattern, after.content).group(1).replace(",", "")
@@ -215,8 +216,9 @@ class Coinflip(BaseCog):
                         f"won {won_match} in cf, net profit - {self.bot.stats.gain_or_lose}",
                         "#536448",
                     )
+                    self.bot.db.update_gamble_db("wins", profit)
                     await self.start_cf()
-                    self.bot.db.update_gamble_db("wins")
+                    
             except Exception as e:
                 await self.bot.log(
                     f"Error - {e}, During coinflip on_message_edit()", "#c25560"

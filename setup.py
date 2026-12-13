@@ -83,6 +83,10 @@ if scratchSetup:
             if not syst.system.install_termux_package("python-pillow", "PIL"):
                 raise RuntimeError("Failed to install PIL")
 
+            # Psutil installation
+            if not syst.system.install_termux_package("python-psutil", "psutil"):
+                raise RuntimeError("Failed to install psutil")
+
             # Termux-api installation
             if not syst.system.install_termux_package("termux-api"):
                 raise RuntimeError("Failed to install termux-api")

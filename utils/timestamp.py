@@ -36,6 +36,13 @@ def get_weekday():
     # 0 = monday, 6 = sunday
     return str(datetime.today().weekday())
 
+def get_week_start_timestamp(dt=None):
+    dt = dt or datetime.now()
+    # dt.weekday() returns 0 for Monday, 6 for Sunday
+    monday = dt - timedelta(days=dt.weekday())
+    monday_midnight = monday.replace(hour=0, minute=0, second=0, microsecond=0)
+    return monday_midnight.timestamp()
+
 
 def get_hour():
     # only from 0 to 23 (24hr format)

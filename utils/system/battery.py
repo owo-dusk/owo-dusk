@@ -15,47 +15,52 @@ import os
 import threading
 import time
 
-from utils.errors import suppress_and_log, suppress_and_log_block
-from utils.loader import global_settings_dict, misc_dict
+import psutil
+
+from utils.errors import suppress_and_log
+from utils.loader import global_settings_dict
 from utils.system.system import console, console_width, on_mobile
 
-psutil = None
-
-if not on_mobile and not misc_dict["hostMode"]:
+"""if not on_mobile and not misc_dict["hostMode"]:
     with suppress_and_log_block("Importing Battery Check"):
         if global_settings_dict.batteryCheck.enabled:
-            import psutil
+            import psutil"""
 
+
+@suppress_and_log("Get Battery Data")
+def get_battery_data():
+    if on_mobile:
+        battery_status = os.popen("termux-battery-status").read()
+        battery_data = json.loads(battery_status)
+        percentage = battery_data["percentage"]
+    else:
+        battery = psutil.sensors_battery()
+        if battery is not None:
+            try:
+                percentage = int(battery.percent)
+            except Exception:
+                percentage = 0
+        else:
+            # Might look weird, however it is likely that user is on Desktop
+            # perhaps there is abetter way to handle this?
+            percentage = 100
+
+    return percentage
 
 # For battery check
-@suppress_and_log("Battery Checker")
 def check_battery():
     cnf = global_settings_dict.batteryCheck
-    if on_mobile:
-        while True:
-            time.sleep(cnf.refreshInterval)
 
-            battery_status = os.popen("termux-battery-status").read()
-            battery_data = json.loads(battery_status)
-            percentage = battery_data["percentage"]
-            console.print(
-                f"Current battery •> {percentage}".center(console_width - 2),
-                style="blue ",
-            )
-            if percentage < int(cnf.minPercentage):
-                break
-    else:
-        while True:
-            time.sleep(cnf.refreshInterval)
-            battery = psutil.sensors_battery()
-            if battery is not None:
-                percentage = int(battery.percent)
-                console.print(
-                    f"Current battery •> {percentage}".center(console_width - 2),
-                    style="blue ",
-                )
-                if percentage < int(cnf.minPercentage):
-                    break
+    while True:
+        time.sleep(cnf.refreshInterval)
+
+        percentage = get_battery_data()
+        console.print(
+            f"Current battery •> {percentage}".center(console_width - 2),
+            style="blue ",
+        )
+        if percentage < int(cnf.minPercentage):
+            break
 
 
 def start_battery_check():

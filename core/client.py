@@ -418,11 +418,7 @@ class MyClient(commands.Bot):
                 f"{self.username}| {text}".center(syst.system.console_width - 2),
                 style=color,
             )
-        if web_log:
-            with lock:
-                website_append(
-                    f"<div class='message'><span class='timestamp'>[{current_time}]</span><span class='text'>{self.username}| {text}</span></div>"
-                )
+        
 
         if webhook_useless_log:
             await self.send_webhook("on_command_send", command_send=text)
@@ -536,6 +532,7 @@ class MyClient(commands.Bot):
         channel=None,
         silent=global_settings_dict.silentMessage,
         typingIndicator=global_settings_dict.typingIndicator,
+        web_log=global_settings_dict.website.enabled,
     ):
         """
         TASK: Refactor
@@ -572,6 +569,11 @@ class MyClient(commands.Bot):
                     lineno=lineno,
                     filename=filename,
                 )
+                
+            if web_log:
+                with lock:
+                    website_append(msg, self.user.id)
+
             if misspelled:
                 await self.ch.set_stat(False)
                 time = self.calculate_correction_time(message)

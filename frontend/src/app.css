@@ -1,0 +1,245 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+@import "@fontsource-variable/inter";
+@import 'layerchart/shadcn-svelte.css';
+
+@custom-variant dark (&:is(.dark *));
+
+html {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+:root {
+    /* Crisp cool slate-lavender light mode with rose-violet undertones */
+    --background: oklch(0.94 0.016 286);
+    --foreground: oklch(0.16 0.04 285);
+
+    --card: oklch(0.985 0.01 290);
+    --card-foreground: oklch(0.16 0.04 285);
+    --popover: oklch(0.985 0.01 290);
+    --popover-foreground: oklch(0.16 0.04 285);
+
+    /* Layered Surface Tokens (Dark) */
+    --content-main: oklch(0.105 0.043532 123);
+    --content-secondary: oklch(0.4853 0 310);
+    --content-tertiary: oklch(0.172 0.055 310);
+
+    /* Punchy electric violet */
+    --primary: oklch(0.52 0.28 288);
+    --primary-foreground: oklch(0.99 0 0);
+
+    /* Soft periwinkle-cyan secondary */
+    --secondary: oklch(0.89 0.035 255);
+    --secondary-foreground: oklch(0.24 0.11 260);
+
+    --muted: oklch(0.89 0.02 288);
+    --muted-foreground: oklch(0.42 0.05 288);
+
+    /* Playful hot pink-magenta accent */
+    --accent: oklch(0.88 0.065 342);
+    --accent-foreground: oklch(0.32 0.18 342);
+
+    /* Vivid coral-red destructive */
+    --destructive: oklch(0.56 0.25 18);
+
+    /* Orchid-tinted borders & pink-violet focus ring */
+    --border: oklch(0.84 0.032 296);
+    --input: oklch(0.84 0.032 296);
+    --ring: oklch(0.55 0.27 315);
+
+    /* Expressive Multi-Hue Telemetry: Violet -> Hot Magenta -> Coral Rose -> Electric Cyan -> Amber-Gold */
+    --chart-1: oklch(0.54 0.28 288);
+    --chart-2: oklch(0.56 0.27 340);
+    --chart-3: oklch(0.58 0.24 12);
+    --chart-4: oklch(0.55 0.20 225);
+    --chart-5: oklch(0.64 0.21 65);
+
+    --radius: 0.5rem;
+
+    --sidebar: oklch(0.91 0.022 290);
+    --sidebar-foreground: oklch(0.16 0.04 285);
+    --sidebar-primary: oklch(0.54 0.27 315);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.87 0.045 335);
+    --sidebar-accent-foreground: oklch(0.26 0.14 335);
+    --sidebar-border: oklch(0.84 0.03 295);
+    --sidebar-ring: oklch(0.55 0.27 315);
+}
+
+.dark {
+    /* Near-Obsidian Plum-Void Background */
+    --background: oklch(0.075 0.028 292);
+    --foreground: oklch(0.96 0.015 290);
+
+    /* Elevated Dark Plum-Violet Panels */
+    --card: oklch(0.115 0.036 294);
+    --card-foreground: oklch(0.96 0.015 290);
+    --popover: oklch(0.125 0.038 296);
+    --popover-foreground: oklch(0.96 0.015 290);
+
+    /* Text contents */
+    --content-main: oklch(0.7441 0.0346 288);
+    --content-secondary: oklch(0.684 0.0346 288);
+    --content-tertiary: oklch(0.8382 0.1061 309.18);
+    
+
+    /* Aggressive Electric Purple Primary */
+    --primary: oklch(0.67 0.29 288);
+    --primary-foreground: oklch(0.99 0 0);
+
+    /* Deep Electric Cyan-Blue Secondary */
+    --secondary: oklch(0.18 0.065 245);
+    --secondary-foreground: oklch(0.92 0.04 235);
+
+    --muted: oklch(0.15 0.038 292);
+    --muted-foreground: oklch(0.65 0.055 295);
+
+    /* Hot Neon Pink-Magenta Hover/Active Accent */
+    --accent: oklch(0.23 0.11 340);
+    --accent-foreground: oklch(0.95 0.06 342);
+
+    /* Punchy Neon Coral-Red Destructive */
+    --destructive: oklch(0.64 0.26 16);
+
+    /* Orchid-Plum Borders & Neon Magenta-Violet Focus Ring */
+    --border: oklch(0.23 0.065 302);
+    --input: oklch(0.21 0.06 298);
+    --ring: oklch(0.68 0.28 320);
+
+    /* Expressive Neon Telemetry: Electric Purple -> Hot Pink -> Coral Crimson -> Cyber Cyan -> Neon Gold */
+    --chart-1: oklch(0.67 0.29 288);
+    --chart-2: oklch(0.66 0.28 342);
+    --chart-3: oklch(0.65 0.25 14);
+    --chart-4: oklch(0.72 0.19 215);
+    --chart-5: oklch(0.76 0.19 75);
+
+    /* Deep Plum Sidebar Rail */
+    --sidebar: oklch(0.095 0.032 294);
+    --sidebar-foreground: oklch(0.94 0.02 290);
+    --sidebar-primary: oklch(0.66 0.28 325);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.19 0.08 338);
+    --sidebar-accent-foreground: oklch(0.97 0.03 340);
+    --sidebar-border: oklch(0.21 0.06 300);
+    --sidebar-ring: oklch(0.68 0.28 320);
+}
+
+
+@theme inline {
+    --font-sans: 'Inter Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --color-content-main: var(--content-main);
+    --color-content-secondary: var(--content-secondary);
+    --color-content-tertiary: var(--content-tertiary);
+    --animate-aurora:
+        aurora 8s ease-in-out infinite alternate;
+	@keyframes aurora {
+		0% {
+			background-position:
+        0% 50%;
+			transform:
+        rotate(-5deg) scale(0.9);
+        }
+		25% {
+			background-position:
+        50% 100%;
+			transform:
+        rotate(5deg) scale(1.1);
+        }
+		50% {
+			background-position:
+        100% 50%;
+			transform:
+        rotate(-3deg) scale(0.95);
+        }
+		75% {
+			background-position:
+        50% 0%;
+			transform:
+        rotate(3deg) scale(1.05);
+        }
+		100% {
+			background-position:
+        0% 50%;
+			transform:
+        rotate(-5deg) scale(0.9);
+        }
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border outline-ring/50;
+    }
+    body {
+        @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-foreground;
+    }
+    html {
+        @apply font-sans;
+    }
+}
+
+/* Optional telemetry glow utilities for active cards & live status badges */
+.glow-primary {
+    box-shadow:
+        0 0 24px -6px oklch(0.66 0.29 288 / 0.35),
+        inset 0 1px 0 0 oklch(0.80 0.20 288 / 0.15);
+}
+
+.glow-magenta {
+    box-shadow:
+        0 0 24px -6px oklch(0.65 0.27 332 / 0.35),
+        inset 0 1px 0 0 oklch(0.80 0.18 332 / 0.15);
+}
+
+.glow-blue {
+    box-shadow:
+        0 0 24px -6px oklch(0.62 0.24 252 / 0.35),
+        inset 0 1px 0 0 oklch(0.80 0.16 252 / 0.15);
+}
+

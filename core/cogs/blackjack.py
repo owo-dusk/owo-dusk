@@ -290,8 +290,8 @@ class Blackjack(BaseCog):
                                 f"lost {lost_amt} in bj, net profit - {self.bot.stats.gain_or_lose}",
                                 "#993f3f",
                             )
+                            self.bot.db.update_gamble_db("losses", lost_amt)
                             await self.send_blackjack()
-                            self.bot.db.update_gamble_db("losses")
 
                         elif "🎲 ~ You won" in embed.footer.text:
                             self.game_event.set()
@@ -309,8 +309,9 @@ class Blackjack(BaseCog):
                                 f"won {win_amt} in bj, net profit - {self.bot.stats.gain_or_lose}",
                                 "#536448",
                             )
+                            self.bot.db.update_gamble_db("wins", win_amt)
                             await self.send_blackjack()
-                            self.bot.db.update_gamble_db("wins")
+                            
                         elif any(
                             item in embed.footer.text
                             for item in ["🎲 ~ You tied!", "🎲 ~ You both bust!"]

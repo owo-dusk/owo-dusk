@@ -3,6 +3,7 @@ import os
 import tempfile
 import threading
 import time
+from datetime import datetime
 
 import utils.timestamp as utils
 from utils.colors import COLORS
@@ -67,11 +68,22 @@ def load_weekly_runtime(path="utils/data/weekly_runtime.json") -> dict:
         _write_weekly_runtime(weekly_runtime_dict, path)
         return weekly_runtime_dict
 
+def _ensure_current_week(weekly_runtime_dict):
+    now = datetime.now()
+    current_week_start = utils.get_week_start_timestamp(now)
+    last_checked = weekly_runtime_dict.get("last_checked", 0)
+
+    if last_checked < current_week_start:
+        for day in map(str, range(7)):
+            weekly_runtime_dict[day] = [0, 0]
+
+    weekly_runtime_dict["last_checked"] = now.timestamp()
 
 @suppress_and_log("Weekly Runtime Updater")
 def handle_weekly_runtime(path="utils/data/weekly_runtime.json"):
     while True:
         weekly_runtime_dict = load_weekly_runtime(path)
+        _ensure_current_week(weekly_runtime_dict)
         weekday = utils.get_weekday()
 
         if weekly_runtime_dict[weekday][0] == 0:
@@ -92,15 +104,16 @@ def handle_weekly_runtime(path="utils/data/weekly_runtime.json"):
 def start_runtime_loop(path="utils/data/weekly_runtime.json"):
     weekly_runtime_dict = load_weekly_runtime(path)
 
-    now = time.time()
+    now = datetime.now()
+    current_week_start = utils.get_week_start_timestamp(now)
     last_checked = weekly_runtime_dict.get("last_checked", 0)
 
-    if now - last_checked > 604800:  # 604800 -> seconds in a week
+    # Reset if the last check happened before this week's Monday 00:00:00
+    if last_checked < current_week_start:
         for day in map(str, range(7)):
             weekly_runtime_dict[day] = [0, 0]
 
-    weekly_runtime_dict["last_checked"] = now
-
+    weekly_runtime_dict["last_checked"] = now.timestamp()
     _write_weekly_runtime(weekly_runtime_dict, path)
 
     loop_thread = threading.Thread(target=handle_weekly_runtime, daemon=True)

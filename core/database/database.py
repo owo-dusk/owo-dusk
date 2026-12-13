@@ -16,6 +16,7 @@ from functools import wraps
 import pytz
 
 import utils.timestamp as utils
+from website.website import website_emit
 
 from . import worker
 
@@ -89,12 +90,19 @@ class Database:
             (self.client.stats.balance, self.client.user.id),
         )
 
+        """website_emit("hourly_cowoncy", {
+            "hour": hr,
+            "set_value": self.client.stats.net_earnings
+        })"""
+
     @log_stats_if_required
     def update_captcha_db(self):
         database_handler.update_database(
             "UPDATE user_stats SET captchas = captchas + 1 WHERE user_id = ?",
             (self.client.user.id,),
         )
+
+        website_emit("captcha", {"count": 1})
 
     def update_giveaway_db(self, last_ran):
         database_handler.update_database(
@@ -112,8 +120,8 @@ class Database:
 
     async def populate_stats_db(self):
         await database_handler.update_database_async(
-            "INSERT OR IGNORE INTO user_stats (user_id, daily, lottery, cookie, giveaways, captchas, cowoncy, boss, boss_ticket) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (self.client.user.id, 0, 0, 0, 0, 0, 0, 0, 3),
+            "INSERT OR IGNORE INTO user_stats (user_id, avatar_url, username, daily, lottery, cookie, giveaways, captchas, cowoncy, boss, boss_ticket) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (self.client.user.id, self.client.user.display_avatar.url, self.client.user.name, 0, 0, 0, 0, 0, 0, 0, 3),
         )
 
     def update_stats_db(self, column_name, value):
@@ -236,7 +244,7 @@ class Database:
 
         rows = await database_handler.get_from_db(
             "SELECT value FROM meta_data WHERE key = ?",
-            ("gamble_winrate_last_checked",),
+            ("gamble_stats_last_checked",),
         )
 
         last_reset_str = rows[0]["value"] if rows else "0"
@@ -246,13 +254,13 @@ class Database:
 
         for hour in range(24):
             database_handler.update_database(
-                "UPDATE gamble_winrate SET wins = 0, losses = 0, net = 0 WHERE hour = ?",
+                "UPDATE gamble_stats SET wins = 0, losses = 0 WHERE hour = ?",
                 (hour,),
             )
 
         database_handler.update_database(
             "UPDATE meta_data SET value = ? WHERE key = ?",
-            (today_str, "gamble_winrate_last_checked"),
+            (today_str, "gamble_stats_last_checked"),
         )
 
     @log_stats_if_required
@@ -261,16 +269,25 @@ class Database:
             "UPDATE commands SET count = count + 1 WHERE name = ?", (cmd,)
         )
 
+        website_emit("command", {"command": cmd, "count": 1})
+
     @log_stats_if_required
-    def update_gamble_db(self, item="wins"):
+    def update_gamble_db(self, stat="wins", val=0):
         hr = utils.get_hour()
 
-        if item not in {"wins", "losses"}:
+        if stat not in {"wins", "losses"}:
             raise ValueError("Invalid column name.")
 
+        website_emit("gamble", {
+            "hour": hr,
+            "earned": val if stat == "wins" else 0,
+            "lost": val if stat == "losses" else 0,
+        })
+
         database_handler.update_database(
-            f"UPDATE gamble_winrate SET {item} = {item} + 1 WHERE hour = ?", (hr,)
+            f"UPDATE gamble_stats SET {stat} = {stat} + ? WHERE hour = ?", (val, hr)
         )
+
 
     async def fetch_cmd_lastran_time(self, cmd):
         if cmd not in {"daily", "lottery", "cookie"}:
