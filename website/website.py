@@ -376,7 +376,14 @@ def fetch_cmd_data():
 
 
 def get_runtime_data():
-    data_dict = load_weekly_runtime("utils/data/weekly_runtime.json")
+    try:
+        data_dict = load_weekly_runtime("utils/data/weekly_runtime.json")
+    except OSError as e:
+        print(f"Weekly runtime read failed in get_runtime_data, using fallback: {e}")
+        return {
+            "runtime_data": [0.0] * 7,
+            "current_uptime": 0,
+        }
 
     runtime_data = [
         (val[1] - val[0]) / 60 for val in data_dict.values() if isinstance(val, list)
