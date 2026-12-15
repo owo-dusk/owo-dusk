@@ -55,9 +55,7 @@ def load_weekly_runtime(path="utils/data/weekly_runtime.json") -> dict:
     try:
         with open(path, "r", encoding="utf-8") as config_file:
             return json.load(config_file)
-    except (json.JSONDecodeError, FileNotFoundError, OSError):
-        # OSError is also considered since weekly runtime statistics isn't that important,
-        # not ideal but works.
+    except (json.JSONDecodeError, FileNotFoundError):
         print(
             f"{COLORS.BOLD_YELLOW}Weekly runtime data file is missing or corrupted, recreating with default values.{COLORS.RESET}"
         )
