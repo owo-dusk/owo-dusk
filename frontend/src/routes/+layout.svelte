@@ -61,7 +61,7 @@ the Free Software Foundation, either version 3 of the License, or
             events: {
                 resize: true,
                 onClick: {
-                    enable: !isMobile,
+                    enable: true,
                     mode: "push",
                 },
             },
