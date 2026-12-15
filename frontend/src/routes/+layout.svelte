@@ -118,13 +118,13 @@ the Free Software Foundation, either version 3 of the License, or
             },
             shape: {
                 type: "character",
-                options: {
-                    character: {
-                        value: ["O", "W"],
-                        font: "Segoe UI Emoji",
-                        style: "",
-                        weight: "400"
-                }
+                    options: {
+                        character: {
+                            value: ["O", "W"],
+                            font: "Verdana",
+                            style: "",
+                            weight: "400"
+                    }
                 }
             },
             size: {
