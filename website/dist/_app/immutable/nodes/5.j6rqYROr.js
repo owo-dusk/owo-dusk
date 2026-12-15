@@ -1,0 +1,1 @@
+import{B as e,H as t}from"../chunks/BgYXpUdW.js";import"../chunks/BpBa2_WN.js";var n=t(`<div>Work in progress, Come back later!</div>`);function r(t){var r=n();e(t,r)}export{r as component};
