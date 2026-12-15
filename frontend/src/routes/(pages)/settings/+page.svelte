@@ -13,7 +13,7 @@ the Free Software Foundation, either version 3 of the License, or
 -->
 
 <script lang="ts">
-    import { Camera } from "lucide-svelte";
+
 </script>
 
 <div>

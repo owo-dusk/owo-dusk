@@ -22,7 +22,7 @@ the Free Software Foundation, either version 3 of the License, or
     } from "$lib/components/ui/card";
     import * as Avatar from "$lib/components/ui/avatar";
     import { Backlight } from "$lib/components/magic/backlight";
-    import { Milestone, Pickaxe, HandCoins, Check, Copy } from "lucide-svelte";
+    import { Milestone, Pickaxe, HandCoins, Check, Copy } from "@lucide/svelte";
     import owodusk_logo from "$lib/assets/logo2.png";
 	import {device} from "$lib/device.svelte";
 	import { Button } from "$lib/components/ui/button";

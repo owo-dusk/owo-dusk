@@ -14,7 +14,7 @@ the Free Software Foundation, either version 3 of the License, or
 
 <script lang="ts">
     import "../app.css";
-    import { ChartSpline, Settings, Menu, Sun, Moon, Siren, BookOpen } from "lucide-svelte";
+    import { ChartSpline, Settings, Menu, Sun, Moon, Siren, BookOpen } from "@lucide/svelte";
     import { page } from "$app/state";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
     import { device } from "$lib/device.svelte";

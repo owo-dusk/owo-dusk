@@ -31,7 +31,7 @@ the Free Software Foundation, either version 3 of the License, or
         Battery,
         Cpu,
         MemoryStick,
-    } from "lucide-svelte";
+    } from "@lucide/svelte";
     import { Skeleton } from "$lib/components/ui/skeleton";
     import { untrack } from "svelte";
 
