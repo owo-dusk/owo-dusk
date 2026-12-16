@@ -25,6 +25,7 @@ from utils.errors import suppress_and_log_block
 from utils.system.notification import notify
 from utils.system.system import on_mobile, run_system_command
 from utils.timestamp import validate_snowflake
+from website.website import captcha_append, get_captcha_solution, used_captcha_solution
 
 list_captcha = ["human", "captcha", "link", "letterword"]
 
@@ -96,6 +97,7 @@ class Captcha(BaseCog):
         self.content_to_notify = ""
         self.kill_task = None
         self.yescaptcha_in_progress = False
+        self.captcha_in_website = False
         self.captcha_site_opened = False
 
     def fetch_settings(self, cmd):
@@ -120,6 +122,10 @@ class Captcha(BaseCog):
     @property
     def webhook_settings(self):
         return self.bot.global_settings_dict.webhook
+
+    @property
+    def website_solve_enabled(self):
+        return self.bot.global_settings_dict.website.captchaSolves
 
     def get_webhook(self):
         webhook_url = self.webhook_settings.webhookCaptchaUrl
@@ -150,6 +156,34 @@ class Captcha(BaseCog):
             self.reccur_notifications.cancel()
 
         await asyncio.sleep(get_reccur_sleep_time(times_to_reccur))
+
+    @tasks.loop()
+    async def get_local_solve_token(self):
+        # Gets local solve token, and attempts to solve hcaptcha.
+        await asyncio.sleep(0.5)
+
+        got, soln = get_captcha_solution(str(self.bot.user.id))
+        if got:
+            print(f"got {soln}")
+            solved = await self.bot.captcha_handler.solve_owo_bot_captcha(
+                self.bot.local_headers,
+                self.bot.user.id,
+                0,
+                soln
+            )
+            print(solved)
+            used_captcha_solution(str(self.bot.user.id), solved)
+
+            if not solved:
+                if self.notification_settings.enabled:
+                    notify("Solve attempt FAILED!!!!", f"Captcha - {self.bot.username}!")
+
+                self.bot.log("solve attempt failed for captcha from dashboard. Pushing retry", "#d70000")
+            else:
+                # Solve was a success!
+                self.get_local_solve_token.stop()
+
+
 
     def captcha_handler(self, channel, captcha_type):
         if self.bot.misc["hostMode"]:
@@ -276,6 +310,14 @@ class Captcha(BaseCog):
             if not self.kill_task.done():
                 self.kill_task.cancel()
 
+        try:
+            # Likely already stopped, but user could potentially verify directly through owobot.com/captcha
+            self.get_local_solve_token.cancel()
+            self.captcha_in_website = False
+            used_captcha_solution(str(self.bot.user.id), True)
+        except Exception:
+            pass
+
     @commands.Cog.listener()
     async def on_message(self, message):
         self.last_msg = time.time()
@@ -382,6 +424,19 @@ class Captcha(BaseCog):
                         ),
                     )
                 console_handler(self.bot.global_settings_dict.console)
+
+                if self.website_solve_enabled and not image_captcha:
+                    """Queue check website logs"""
+                    if not self.captcha_in_website:
+                        self.captcha_in_website = True
+                        # Emit captcha solve request to website
+                        captcha_append(str(self.bot.user.id), self.bot.user.name)
+
+                        # Start loop to accept solve token from frontend
+                        try:
+                            self.get_local_solve_token.start()
+                        except:
+                            pass
 
                 if cap_dict["hcaptcha_solver"]["enabled"] and not image_captcha:
                     if not self.yescaptcha_in_progress:
