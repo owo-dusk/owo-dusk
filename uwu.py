@@ -189,7 +189,7 @@ def start_owodusk():
             captcha_settings_dict["hcaptcha_solver"]["api_key"] if captcha_settings_dict["hcaptcha_solver"]["enabled"] else None
         )
 
-        if client.hcaptcha_solver.balance == 0 and not global_settings_dict.website.captchaSolves:
+        if client.hcaptcha_solver.balance == 0 and captcha_settings_dict["hcaptcha_solver"]["enabled"]:
             syst.system.console.print(
                 "Yescaptcha API has no balance...",
                 style="orange_red1",
