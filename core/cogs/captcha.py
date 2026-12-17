@@ -281,6 +281,18 @@ class Captcha(BaseCog):
                 self.captcha_site_opened = True
 
     async def handle_solves(self):
+        if self.captcha_settings.stopIfFailure:
+            if not self.kill_task.done():
+                self.kill_task.cancel()
+
+        try:
+            # Likely already stopped, but user could potentially verify directly through owobot.com/captcha
+            self.get_local_solve_token.cancel()
+            self.captcha_in_website = False
+            used_captcha_solution(str(self.bot.user.id), True)
+        except Exception:
+            pass
+        
         if self.bot.misc["hostMode"]:
             return
 
@@ -306,17 +318,7 @@ class Captcha(BaseCog):
             except Exception:
                 pass
 
-        if self.captcha_settings.stopIfFailure:
-            if not self.kill_task.done():
-                self.kill_task.cancel()
-
-        try:
-            # Likely already stopped, but user could potentially verify directly through owobot.com/captcha
-            self.get_local_solve_token.cancel()
-            self.captcha_in_website = False
-            used_captcha_solution(str(self.bot.user.id), True)
-        except Exception:
-            pass
+        
 
     @commands.Cog.listener()
     async def on_message(self, message):
