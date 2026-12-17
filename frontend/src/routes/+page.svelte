@@ -149,11 +149,18 @@ the Free Software Foundation, either version 3 of the License, or
     }*/
 
     $effect(() => {
+        // technically we can put this on on_mount.
         if (!dashboard._updated) {
             dashboard.full_update();
         }
-        dashboard.update_time();
+
+        // soo this uhh passes return of update_time to effect so that those return gets called
+        // as cleanup of effect...? My brain still cannot understand why that happens
+        // but if a simple return key is enough to ensure no duplicate counters stays, I suppose its fine.
+        // or should I just not bother with this and use on_mount...? well both works lol!
+        return dashboard.update_time();
     });
+
 
     let scrollContainer: HTMLDivElement | undefined = $state();
     let isAtBottom = $state(true);
