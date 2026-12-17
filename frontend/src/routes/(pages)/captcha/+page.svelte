@@ -63,13 +63,15 @@ the Free Software Foundation, either version 3 of the License, or
         widgetId = window.hcaptcha.render(captchaContainer, {
             sitekey: "a6a1d5ce-612d-472d-8e37-7601408fbc09",
             theme: "dark",
-            callback: (token: string) => {
+            callback: async (token: string) => {
                 captchaToken = token;
                 const solvedUser = currentCaptcha;
+                if (!solvedUser) return;
+                
                 console.log("Solved! Token:", token);
-                captchaHandler.submit_captcha_token(solvedUser.userid, token);
+                let solved = await captchaHandler.submit_captcha_token(solvedUser.userid, token);
 
-                if (solvedUser) {
+                if (solvedUser && solved) {
                     solvedUser.done = true;
                 }
 
