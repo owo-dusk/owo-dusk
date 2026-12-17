@@ -42,6 +42,10 @@ app = Flask(__name__, static_folder=DIST_DIR, static_url_path="")
 website_logs = []
 config_updated = None
 
+# We keep track of captchas here, a dict with userid and username fields
+captcha_track = []
+
+
 # These will be updated by `web_start` function.
 password = ""
 version = ""
@@ -49,6 +53,7 @@ version = ""
 # Stream Clients - Every tab has its own Queue for events
 clients: set[queue.Queue] = set()
 stream_lock = threading.Lock()
+captcha_lock = threading.Lock()
 
 
 """
@@ -69,6 +74,7 @@ class CowoncyEvent:
     hour: int
     set_value: int
 
+
 @dataclass(frozen=True, slots=True)
 class GambleEvent:
     hour: int
@@ -81,12 +87,14 @@ class CaptchaEvent:
     # Will always be one
     count: int = 1
 
+
 @dataclass(frozen=True, slots=True)
 class LogEvent:
     # Will always be one
     command: str
     userid: str
     time: str
+
 
 @dataclass(frozen=True, slots=True)
 class SystemEvent:
@@ -95,7 +103,19 @@ class SystemEvent:
     battery: int
 
 
+@dataclass(frozen=True, slots=True)
+class CaptchaRequest:
+    # Will always be one
+    username: str
+    userid: str
+
+@dataclass(frozen=True, slots=True)
+class CaptchaSolve:
+    userid: str
+
+
 EventPayload = CommandEvent | CowoncyEvent | GambleEvent | CaptchaEvent | LogEvent
+
 
 @overload
 def website_emit(event_type: Literal["command"], data: CommandEvent) -> None: ...
@@ -109,7 +129,14 @@ def website_emit(event_type: Literal["captcha"], data: CaptchaEvent) -> None: ..
 def website_emit(event_type: Literal["logs"], data: LogEvent) -> None: ...
 @overload
 def website_emit(event_type: Literal["system_metrics"], data: SystemEvent) -> None: ...
-
+@overload
+def website_emit(
+    event_type: Literal["captcha_solve_req"], data: CaptchaRequest
+) -> None: ...
+@overload
+def website_emit(event_type: Literal["captcha_solve"], data: CaptchaSolve) -> None: ...
+@overload
+def website_emit(event_type: Literal["captcha_fail"], data: CaptchaSolve) -> None: ...
 
 def website_emit(event_type: str, data: EventPayload) -> None:
     """
@@ -150,7 +177,7 @@ def stream_updates():
                     msg = cur_client.get(timeout=15)
                     yield msg
                 except queue.Empty:
-                    # To ensure stream doesn't die. 
+                    # To ensure stream doesn't die.
                     # Acts as a comment for stream, so this isn't parsed/handled in frontend
                     yield ": ping\n\n"
         finally:
@@ -242,7 +269,7 @@ def initial_fetch():
             {
                 "status": "success",
                 "overview": {
-                    #"total_earned": cowoncy_data["total_cash"],
+                    # "total_earned": cowoncy_data["total_cash"],
                     "commands_sent": cmd_data["total_commands"],
                     "captchas": cowoncy_data["total_captchas"],
                     "uptime": runtime_info["current_uptime"],
@@ -253,7 +280,7 @@ def initial_fetch():
                 "gamblingData": gamble_data,
                 "runtimeData": runtime_info["runtime_data"],
                 "userData": user_data,
-                "systemData": fetch_system_metrics()
+                "systemData": fetch_system_metrics(),
             }
         ), 200
     except Exception as e:
@@ -261,6 +288,52 @@ def initial_fetch():
         return jsonify(
             {"status": "error", "message": "An error occurred during initial fetch"}
         ), 500
+
+
+@app.route("/api/captcha_fetch", methods=["GET"])
+def captcha_fetch():
+    """
+    Captcha details gets fetched from here.
+    We pass `captcha_track`
+    """
+    req_password = request.headers.get("password")
+    if (
+        not req_password or req_password != "password"
+    ):  # NOTE TEMPORARY!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        return "Invalid Password", 401
+
+    return jsonify({"status": "success", "captchas": captcha_track}), 200
+
+@app.route("/api/captcha_submit", methods=["POST", "PUT"])
+def captcha_submit():
+    """
+    Receives solved hCaptcha token for a specific userid from the frontend.
+    """
+    req_password = request.headers.get("password")
+    if (
+        not req_password or req_password != "password"
+    ):  # NOTE TEMPORARY!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+        return "Invalid Password", 401
+
+    data = request.get_json(silent=True) or {}
+    userid = data.get("userid")
+    token = data.get("token")
+
+    if not userid or not token:
+        return jsonify({"status": "error", "message": "Missing userid or token"}), 400
+
+    # Find matching entry in captcha_track (or pass to your solver queue/event)
+    target = next((item for item in captcha_track if item.get("userid") == userid), None)
+    if not target:
+        return jsonify({"status": "error", "message": "User ID not found in queue"}), 404
+
+    with captcha_lock:
+        for idx, item in enumerate(captcha_track):
+            if item["userid"] == userid:
+                print("updated")
+                captcha_track[idx]["solution"] = token
+
+    return jsonify({"status": "success"}), 200
 
 
 def fetch_gamble_data():
@@ -275,6 +348,7 @@ def fetch_gamble_data():
         for row in rows
     ]
 
+
 def fetch_system_metrics():
     data = get_system_details()
     battery = get_battery_data()
@@ -284,7 +358,8 @@ def fetch_system_metrics():
         "cpu": int(data["cpu"]["system_percent"] or 0),
         "battery": int(battery) if battery is not None else 0,
     }
-    
+
+
 def stream_system_metrics():
     def stream_metrics():
         while True:
@@ -297,9 +372,10 @@ def stream_system_metrics():
 
                 data = fetch_system_metrics()
                 website_emit("system_metrics", data)
-                
+
             except Exception as e:
                 print(f"Error at streaming metrics, stopping. {e}")
+
     loop_thread = threading.Thread(target=stream_metrics, daemon=True)
     loop_thread.start()
 
@@ -340,6 +416,7 @@ def fetch_cowoncy_data():
         "total_captchas": total_captchas,
     }
 
+
 def fetch_user_data():
     rows = get_from_db("SELECT user_id, username, avatar_url FROM user_stats")
     cleaned_rows = []
@@ -349,13 +426,11 @@ def fetch_user_data():
             {
                 "userid": row["user_id"],
                 "username": row["username"],
-                "avatar": row["avatar_url"]
+                "avatar": row["avatar_url"],
             }
         )
 
     return cleaned_rows
-
-
 
 
 def fetch_cmd_data():
@@ -427,17 +502,55 @@ def website_append(command: str, userid: int):
     """
     global website_logs
     iso_time = datetime.now(timezone.utc).isoformat()
-    website_logs.append({
-        "command": command,
-        "time": iso_time,
-        "userid": str(userid)
-    })
+    website_logs.append({"command": command, "time": iso_time, "userid": str(userid)})
 
-    website_emit("logs", {
-        "command": command,
-        "userid": str(userid),
-        "time": iso_time
-    })
+    website_emit("logs", {"command": command, "userid": str(userid), "time": iso_time})
 
     if len(website_logs) > 300:
         website_logs.pop(0)
+
+def captcha_append(userid: str, username: str):
+    """
+    Appends new captcha detected to `captcha_track` list
+    and emit the information to website.
+    """
+
+    global captcha_track
+
+    with captcha_lock:
+        for item in captcha_track:
+            if item["userid"] == userid:
+                # Do not append if already in list
+                return
+        captcha_track.append({"userid": userid, "username": username, "solution": None})
+
+    website_emit("captcha_solve_req", {"userid": userid, "username": username})
+
+
+def get_captcha_solution(userid: str):
+    """
+    Gets solve token if any. If none, returns False, None
+    """
+
+    with captcha_lock:
+        for item in captcha_track:
+            if item["solution"] and item["userid"] == userid:
+                return True, item["solution"]
+
+    return False, None
+
+
+def used_captcha_solution(userid: str, worked: bool):
+    userid = str(userid)
+    with captcha_lock:
+        for idx, item in enumerate(captcha_track):
+            if str(item["userid"]) == userid:
+                if worked:
+                    captcha_track.pop(idx)
+                else:
+                    item["solution"] = None
+                break
+
+    website_emit("captcha_solve" if worked else "captcha_fail", {"userid": userid})
+
+
