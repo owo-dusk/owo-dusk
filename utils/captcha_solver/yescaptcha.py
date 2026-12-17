@@ -197,7 +197,7 @@ class captchaClient:
             yescaptcha = False
 
         # 30 points is required by Yescaptcha for Hcaptcha solving.
-        if self.balance < 30 and self.api:
+        if self.balance < 30 and yescaptcha:
             print("Not enough balance!")
             return False
 
