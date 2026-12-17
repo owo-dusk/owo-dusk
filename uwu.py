@@ -190,6 +190,9 @@ def start_owodusk():
         )
 
         if client.hcaptcha_solver.balance == 0 and captcha_settings_dict["hcaptcha_solver"]["enabled"]:
+            # even if website solving is enabled, we enforce yescaptcha balance check.
+            # since website solving is manual and yescaptcha is automatic
+            # it is safer to assume that user would think yescaptcha is working at all times when active
             syst.system.console.print(
                 "Yescaptcha API has no balance...",
                 style="orange_red1",

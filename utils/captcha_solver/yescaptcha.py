@@ -307,7 +307,7 @@ class captchaClient:
                         # We still attempt to fetch balance since some times if multiple tries was made,
                         # Failed attempts may temporarily consume points, which will take some time to be refunded.
                         await self.update_balance()
-                        return True
+                    return True
                 else:
                     error_text = await verify_resp.text()
                     print(f"Verification failed (Status {verify_resp.status})")
