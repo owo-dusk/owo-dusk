@@ -43,16 +43,23 @@ class component_names:
     SEPARATOR_COMPONENT = 14
     CONTAINER_COMPONENT = 17
     LABEL_COMPONENT = 18
+    # new
+    FILE_UPLOAD = 19
+    RADIO_GROUP = 21
+    CHECKBOX_GROUP = 22
+    CHECKBOX = 23
+    COLLAPSIBLE = 24
+    OVERFLOW_MENU = 25
+    MENU_ACTION_ITEM = 26
+    COLOR_PICKER = 28
 
 
 BUTTON_STYLES = {
-    # 6 -> Premium. Unwanted so not including.
     1: "primary",
     2: "secondary",
     3: "success",
     4: "danger",
     5: "link",
-    # This seems to be appearing for some reason
     6: "premium",
 }
 
@@ -73,11 +80,21 @@ COMPONENT_NAMES = {
     component_names.SEPARATOR_COMPONENT: "separator",
     component_names.CONTAINER_COMPONENT: "container",
     component_names.LABEL_COMPONENT: "label",
+    # new
+    component_names.FILE_UPLOAD: "file_upload",
+    component_names.RADIO_GROUP: "radio_group",
+    component_names.CHECKBOX_GROUP: "checkbox_group",
+    component_names.CHECKBOX: "checkbox",
+    component_names.COLLAPSIBLE: "collapsible",
+    component_names.OVERFLOW_MENU: "overflow_menu",
+    component_names.MENU_ACTION_ITEM: "menu_action_item",
+    component_names.COLOR_PICKER: "color_picker",
 }
 
 
 def get_component_name(i: int):
-    return COMPONENT_NAMES[i]
+    # for unknown components we log it as `unknown_{type}`
+    return COMPONENT_NAMES.get(i, f"unknown_{i}")
 
 
 def walker(components: list, message_details=None):
@@ -193,25 +210,22 @@ class select_menu:
             }
 
             async with aiohttp.ClientSession() as http:
-                resp = await http.post(
+                async with http.post(
                     "https://discord.com/api/v9/interactions",
                     json=req_json,
                     headers=headers,
-                )
-
-                if resp.status_code != 204:
-                    print(
-                        f"Component selection failed ({resp.status_code}): {resp.text}"
-                    )
-                    return False
-
-                return True
+                ) as resp:
+                    if resp.status != 204:
+                        text = await resp.text()
+                        print(f"Component selection failed ({resp.status}): {text}")
+                        return False
+                    return True
 
 
 class section:
     def __init__(self, component: dict, message_details=None):
         self.component_name = COMPONENT_NAMES[component["type"]]
-        self.accessory = accessory(component.get("accessory", {}), message_details)
+        self.accessory = accessory(component.get("accessory") or {}, message_details)
 
         self.components, self.buttons = walker(
             component.get("components", []), message_details
@@ -275,23 +289,19 @@ class accessory:
     # Accessory of the message
     # Always a thumbnail or button component!
     def __init__(self, data: dict, message_details=None):
-        self.component_name = COMPONENT_NAMES[data.get("type")]
+        raw_type = data.get("type")
+        self.type = int(raw_type) if raw_type is not None else None
+        self.component_name = COMPONENT_NAMES.get(self.type, f"unknown_{self.type}")
         self.id = data.get("id")
         self.url = data.get("url")
         self.custom_id = data.get("custom_id")
         self.label = data.get("label")
-        self.emoji = emoji(data.get("emoji", {}))
+        self.emoji = emoji(data.get("emoji") or {})
+        self.media = media(data.get("media") or {})
         self.disabled = data.get("disabled", False)
         self.description = data.get("description")
-        self.type = int(data.get("type", -1))
         self.flags = data.get("flags")
-        self.style = BUTTON_STYLES[data["style"]] if data.get("style") else None
-        if self.type == -1:
-            # I am lazy to properly handle this lol
-            # TASK: recheck whatever you did here!
-            # (Which I most likely won't be checking..)
-            self.type = None
-        self.media = media(data.get("media", {}))
+        self.style = BUTTON_STYLES.get(data.get("style"))
 
         self.is_link_button = self.component_name == "button" and self.url is not None
         self.is_clickable_button = (
