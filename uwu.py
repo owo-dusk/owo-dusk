@@ -176,28 +176,34 @@ def start_owodusk():
     if (
         captcha_settings_dict["image_solver"]["enabled"]
         or captcha_settings_dict["hcaptcha_solver"]["enabled"]
+        or global_settings_dict.website.captchaSolves
     ):
-        syst.system.console.print(
-            "Be Warned, Captcha solving is not well tested.. You are using on your own risk..",
-            style="orange_red1",
-        )
         if captcha_settings_dict["hcaptcha_solver"]["enabled"]:
-            # Setup hcaptcha solver..
-            client.hcaptcha_solver = captchaClient(
-                captcha_settings_dict["hcaptcha_solver"]["api_key"]
+            syst.system.console.print(
+                "Be Warned, Captcha solving is not well tested.. You are using on your own risk..",
+                style="orange_red1",
             )
-            if client.hcaptcha_solver.balance == 0:
-                syst.system.console.print(
-                    "Yescaptcha API has no balance...",
-                    style="orange_red1",
-                )
-                os._exit(0)
-            else:
-                bal = client.hcaptcha_solver.balance
-                syst.system.console.print(
-                    f"Yescaptcha API has a balance of {bal}, which is approximately {round(bal / 30)} hcaptcha solves.",
-                    style="tan",
-                )
+            
+        # Setup hcaptcha solver..
+        client.hcaptcha_solver = captchaClient(
+            captcha_settings_dict["hcaptcha_solver"]["api_key"] if captcha_settings_dict["hcaptcha_solver"]["enabled"] else None
+        )
+
+        if client.hcaptcha_solver.balance == 0 and captcha_settings_dict["hcaptcha_solver"]["enabled"]:
+            # even if website solving is enabled, we enforce yescaptcha balance check.
+            # since website solving is manual and yescaptcha is automatic
+            # it is safer to assume that user would think yescaptcha is working at all times when active
+            syst.system.console.print(
+                "Yescaptcha API has no balance...",
+                style="orange_red1",
+            )
+            os._exit(0)
+        elif client.hcaptcha_solver.balance:
+            bal = client.hcaptcha_solver.balance
+            syst.system.console.print(
+                f"Yescaptcha API has a balance of {bal}, which is approximately {round(bal / 30)} hcaptcha solves.",
+                style="tan",
+            )
 
     if (
         global_settings_dict.captcha.toastOrPopup

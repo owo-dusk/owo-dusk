@@ -8,7 +8,8 @@
         "port": 1200,
         "refreshInterval": 15,
         "password": "areallylongandsecretpassword",
-        "enableHost": false
+        "enableHost": false,
+        "allowCaptchaSolves": true
     },
     "database": {
         "logStatistics": true
