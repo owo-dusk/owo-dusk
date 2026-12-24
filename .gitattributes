@@ -1,0 +1,4 @@
+# install.bat is downloaded raw from GitHub and run by cmd.exe.
+# cmd.exe cannot resolve labels in LF-only batch files, so keep CRLF bytes
+# in the repository instead of normalizing to LF.
+*.bat -text
