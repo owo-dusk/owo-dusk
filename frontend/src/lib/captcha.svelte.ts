@@ -44,6 +44,17 @@ export class CaptchaHandler {
         return window.location.hostname;
     }
 
+    public safety_rating(): "unsafe" | "safe" | "not usable" {
+        let host = this.get_current_hostname()
+
+        if (host==="owobot.com") {
+            return "safe"
+        } else if (host==="localhost" || host==="127.0.0.1") {
+            return "not usable"
+        }
+        return "unsafe"
+    }
+
     public async submit_captcha_token(userid: string, token: string): Promise<boolean> {
         try {
             const res = await fetch("/api/captcha_submit", {
