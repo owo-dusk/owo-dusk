@@ -12,6 +12,14 @@ the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 -->
 
+<!--
+TASK:
+1) Improve dialouge, its messed up in mobile, and text looks too compact.
+2) In mobile the safety box takes up too much space
+3) add a script to help with toggle for ip config
+4) (potentially) route captcha solves through 1.1.1.1 to avoid local host file causing captcha to fail (won't work for mobile.)
+-->
+
 <script lang="ts">
     import { onMount } from "svelte";
     import {
@@ -24,6 +32,9 @@ the Free Software Foundation, either version 3 of the License, or
     import * as Avatar from "$lib/components/ui/avatar";
     import { cnf } from "$lib/state.svelte";
     import { captchaHandler } from "$lib/captcha.svelte";
+    import { Button } from "$lib/components/ui/button";
+    import * as Dialog from "$lib/components/ui/dialog/index.js";
+    import * as Tabs from "$lib/components/ui/tabs/index.js";
 
     const temp = false;
 
@@ -141,8 +152,10 @@ the Free Software Foundation, either version 3 of the License, or
                 </h1>
                 <p>
                     This feature if used wrongly can make it easier to get
-                    caught botting/selfbotting. For that reason, it is necessary
-                    to take some steps to ensure you are completely safe!
+                    caught botting/selfbotting. <span class="text-emerald-500">
+                        But don't worry, If used correctly, this is completely
+                        safe!
+                    </span>
                 </p>
                 <div class="flex items-center gap-2">
                     Current Safety:
@@ -155,7 +168,7 @@ the Free Software Foundation, either version 3 of the License, or
                         <SafetyIcon />
                     </span>
                 </div>
-                <div>
+                <div class="flex flex-col gap-2">
                     {#if currentSafety === "unsafe"}
                         <h2 class="text-3xl text-content-secondary">
                             Why is it unsafe?
@@ -168,12 +181,316 @@ the Free Software Foundation, either version 3 of the License, or
                             a hostname check later, anyone solving from a
                             different domain could be automatically banned.
                         </p>
+                        <p>
+                            Basically: It could be unsafe in future. So I am
+                            warning you of this potential risk, which is pretty
+                            easy to avoid!
+                        </p>
+                        <h2 class="text-3xl text-content-secondary">
+                            What should I do?
+                        </h2>
+
+                        <Dialog.Root>
+                            <Dialog.Trigger>
+                                    <Button
+                                        variant="default"
+                                        size="sm"
+                                        class="gap-2"
+                                    >
+                                        CLICK MEE!! :&gt;
+                                    </Button>
+                            </Dialog.Trigger>
+                            <Dialog.Content
+                                class="max-h-[85vh] w-full overflow-y-auto sm:max-w-2xl"
+                            >
+                                <Dialog.Header class="space-y-2 text-left">
+                                    <Dialog.Title class="text-lg">
+                                        Route owobot.com to Localhost
+                                    </Dialog.Title>
+                                    <Dialog.Description
+                                        class="text-sm text-muted-foreground"
+                                    >
+                                        Follow the instructions for your
+                                        operating system to redirect
+                                        <code
+                                            class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+                                        >
+                                            owobot.com
+                                        </code>
+                                        to
+                                        <code
+                                            class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground"
+                                        >
+                                            {currentDomain}
+                                        </code>.
+                                    </Dialog.Description>
+                                </Dialog.Header>
+
+                                <div
+                                    class="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300"
+                                >
+                                    You must use a <span class="font-semibold">
+                                        separate device
+                                    </span> (mobile or PC) other than the one you
+                                    are currently using, on the same Wi-Fi/LAN network.
+                                </div>
+
+                                <Tabs.Root value="mobile" class="w-full">
+                                    <Tabs.List class="grid w-full grid-cols-4">
+                                        <Tabs.Trigger value="mobile">
+                                            Mobile
+                                        </Tabs.Trigger>
+                                        <Tabs.Trigger value="linux">
+                                            Linux
+                                        </Tabs.Trigger>
+                                        <Tabs.Trigger value="windows">
+                                            Windows
+                                        </Tabs.Trigger>
+                                        <Tabs.Trigger value="macos">
+                                            macOS
+                                        </Tabs.Trigger>
+                                    </Tabs.List>
+
+                                    <Tabs.Content
+                                        value="mobile"
+                                        class="mt-4 space-y-3 text-sm text-foreground"
+                                    >
+                                        <ol class="list-decimal space-y-2 pl-5">
+                                            <li>
+                                                Install the <span
+                                                    class="font-medium"
+                                                >
+                                                    Virtual Hosts
+                                                </span> app.
+                                            </li>
+                                            <li>
+                                                Tap <span class="font-medium">
+                                                    Select Hosts File
+                                                </span>
+                                                and navigate to
+                                                <code
+                                                    class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs"
+                                                >
+                                                    Downloads/owo-dusk
+                                                </code>.
+                                            </li>
+                                            <li>
+                                                Select <code
+                                                    class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs"
+                                                >
+                                                    hosts.txt
+                                                </code>.
+                                            </li>
+                                            <li>
+                                                Toggle the switch on and approve
+                                                the local VPN permission prompt.
+                                            </li>
+                                        </ol>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            Turn the toggle off when you are done using this feature!
+                                        </p>
+                                    </Tabs.Content>
+
+                                    <Tabs.Content
+                                        value="linux"
+                                        class="mt-4 space-y-3 text-sm text-foreground"
+                                    >
+                                        <ol class="list-decimal space-y-2 pl-5">
+                                            <li>
+                                                <span>
+                                                    Open a terminal and run:
+                                                </span>
+                                                <pre
+                                                    class="mt-1.5 overflow-x-auto rounded-md border border-border bg-muted/60 px-3 py-2.5 font-mono text-xs text-foreground"><code
+                                                        >printf '\n%s owobot.com\n' "{currentDomain}" | sudo tee -a /etc/hosts</code
+                                                    ></pre>
+                                            </li>
+                                            <li>
+                                                Enter your password when
+                                                prompted
+                                            </li>
+                                            <li>
+                                                <span>
+                                                    If the old address is
+                                                    cached, flush DNS (for <code
+                                                        class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                                    >
+                                                        systemd-resolved
+                                                    </code>):
+                                                </span>
+                                                <pre
+                                                    class="mt-1.5 overflow-x-auto rounded-md border border-border bg-muted/60 px-3 py-2.5 font-mono text-xs text-foreground"><code
+                                                        >sudo resolvectl flush-caches</code
+                                                    ></pre>
+                                            </li>
+                                        </ol>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            To undo this later, remove the <code
+                                                class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                            >
+                                                owobot.com
+                                            </code>
+                                            line from
+                                            <code
+                                                class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                            >
+                                                /etc/hosts
+                                            </code>.
+                                        </p>
+                                    </Tabs.Content>
+
+                                    <Tabs.Content
+                                        value="windows"
+                                        class="mt-4 space-y-3 text-sm text-foreground"
+                                    >
+                                        <ol class="list-decimal space-y-2 pl-5">
+                                            <li>
+                                                Open the Start menu, search for <span
+                                                    class="font-medium"
+                                                >
+                                                    Command Prompt
+                                                </span>, right-click it, and
+                                                select
+                                                <span class="font-medium">
+                                                    Run as administrator
+                                                </span>.
+                                            </li>
+                                            <li>
+                                                <span>Run these commands:</span>
+                                                <div
+                                                    class="mt-1.5 overflow-x-auto rounded-md border border-border bg-muted/60 px-3 py-2.5 font-mono text-xs text-foreground"
+                                                >
+                                                    <code
+                                                        class="block whitespace-nowrap"
+                                                    >
+                                                        echo.&gt;&gt;
+                                                        C:\Windows\System32\drivers\etc\hosts
+                                                    </code>
+                                                    <code
+                                                        class="block whitespace-nowrap"
+                                                    >
+                                                        echo {currentDomain} owobot.com&gt;&gt;
+                                                        C:\Windows\System32\drivers\etc\hosts
+                                                    </code>
+                                                </div>
+                                            </li>
+                                            <li>
+                                                <span>
+                                                    Flush the DNS cache:
+                                                </span>
+                                                <pre
+                                                    class="mt-1.5 overflow-x-auto rounded-md border border-border bg-muted/60 px-3 py-2.5 font-mono text-xs text-foreground"><code
+                                                        >ipconfig /flushdns</code
+                                                    ></pre>
+                                            </li>
+                                        </ol>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            To undo this later, open <code
+                                                class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                            >
+                                                C:\Windows\System32\drivers\etc\hosts
+                                            </code>
+                                            in Notepad (as administrator) and
+                                            delete the
+                                            <code
+                                                class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                            >
+                                                owobot.com
+                                            </code> line.
+                                        </p>
+                                    </Tabs.Content>
+
+                                    <Tabs.Content
+                                        value="macos"
+                                        class="mt-4 space-y-3 text-sm text-foreground"
+                                    >
+                                        <ol class="list-decimal space-y-2 pl-5">
+                                            <li>
+                                                <span>
+                                                    Open <span
+                                                        class="font-medium"
+                                                    >
+                                                        Terminal
+                                                    </span> and run:
+                                                </span>
+                                                <pre
+                                                    class="mt-1.5 overflow-x-auto rounded-md border border-border bg-muted/60 px-3 py-2.5 font-mono text-xs text-foreground"><code
+                                                        >printf '\n%s owobot.com\n' "{currentDomain}" | sudo tee -a /etc/hosts</code
+                                                    ></pre>
+                                            </li>
+                                            <li>
+                                                Enter your Mac login password
+                                                when prompted
+                                            </li>
+                                            <li>
+                                                <span>
+                                                    Flush the macOS DNS cache:
+                                                </span>
+                                                <pre
+                                                    class="mt-1.5 overflow-x-auto rounded-md border border-border bg-muted/60 px-3 py-2.5 font-mono text-xs text-foreground"><code
+                                                        >sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder</code
+                                                    ></pre>
+                                            </li>
+                                        </ol>
+                                        <p
+                                            class="text-xs text-muted-foreground"
+                                        >
+                                            To undo this later, remove the <code
+                                                class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                            >
+                                                owobot.com
+                                            </code>
+                                            line from
+                                            <code
+                                                class="rounded bg-muted px-1 py-0.5 font-mono text-xs"
+                                            >
+                                                /etc/hosts
+                                            </code> and flush DNS again.
+                                        </p>
+                                    </Tabs.Content>
+                                </Tabs.Root>
+                                <Dialog.Footer class="justify-items-start">
+                                    <p>Once done you can visit <a class="border border-b-pink-500 text-pink-400 hover:cursor-pointer" href="http://owobot.com:1200/#/captcha">http://owobot.com:1200/#/captcha</a> to solve captcha! :&gt;</p>
+                                </Dialog.Footer>
+                            </Dialog.Content>
+                            
+                        </Dialog.Root>
                     {:else if currentSafety === "not usable"}
                         <h2 class="text-3xl text-content-secondary">
                             Why is it unusable?
                         </h2>
                         <p>
-                            Hcaptcha disables captcha from loading at http://localhost or http://120.0.0.1. 
+                            Hcaptcha disables captcha from loading at
+                            http://localhost or http://120.0.0.1.
+                        </p>
+                        <h2 class="text-3xl text-content-secondary">
+                            What should I do?
+                        </h2>
+                        <p>
+                            Step 1: Simply set <code
+                                class="text-accent-foreground"
+                            >
+                                enableHost
+                            </code>
+                            setting in
+                            <code class="text-accent-foreground">
+                                global_settings.json
+                            </code>
+                            file to <code class="text-emerald-700">true</code> if
+                            not already done.
+                        </p>
+                        <p>
+                            After changed, restart OwO-Dusk. Visit the website
+                            dashboard url it logs at start of the terminal/logs.
+                            From here captcha solver will be useable, however we
+                            still have some concerns to discuss which we can do
+                            so from there!
                         </p>
                     {/if}
                 </div>
