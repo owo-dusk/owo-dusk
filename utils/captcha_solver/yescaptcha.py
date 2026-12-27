@@ -41,6 +41,10 @@ class captchaClient:
         # At startup its fine to use 0 as fall back.
         # Even if an error causes it to be 0, code would immeidately stop
         # preventing further issues.
+        if not self.api:
+            # We don't have an API key setup.
+            return
+
         url = "https://api.yescaptcha.com/getBalance"
         try:
             response = requests.post(url, json={"clientKey": self.api}, timeout=10)
@@ -58,6 +62,11 @@ class captchaClient:
             return 0
 
     async def get_yescaptcha_balance(self, session: aiohttp.ClientSession) -> int:
+        if not self.api:
+            # We don't have an API key setup.
+            return
+
+        
         url = "https://api.yescaptcha.com/getBalance"
         timeout = aiohttp.ClientTimeout(total=10)
 
@@ -100,6 +109,10 @@ class captchaClient:
         return self.balance
 
     async def update_balance(self):
+        if not self.api:
+            # We don't have an API key setup.
+            return
+            
         async with aiohttp.ClientSession() as session:
             self.balance = await self.get_yescaptcha_balance(session)
 
@@ -110,6 +123,8 @@ class captchaClient:
         """
         create_url = "https://api.yescaptcha.com/createTask"
         result_url = "https://api.yescaptcha.com/getTaskResult"
+
+        
 
         payload = {
             "clientKey": self.api,
@@ -175,11 +190,14 @@ class captchaClient:
 
             return None
 
-    async def solve_owo_bot_captcha(self, discord_headers, user_id, tries):
+    async def solve_owo_bot_captcha(self, discord_headers, user_id, tries, solution=None):
         discord_headers["Referer"] = self._auth_url
+        yescaptcha = True
+        if solution:
+            yescaptcha = False
 
         # 30 points is required by Yescaptcha for Hcaptcha solving.
-        if self.balance < 30:
+        if self.balance < 30 and yescaptcha:
             print("Not enough balance!")
             return False
 
@@ -259,15 +277,16 @@ class captchaClient:
                     "https://owobot.com"
                 )
 
-            # Solve Captcha
-            try:
-                solution = await self.solve_hcaptcha_logic(tries)
-                if not solution:
-                    print("No solution result found for Hcaptcha")
+            # Solve Captcha - Yescaptcha
+            if yescaptcha:
+                try:
+                    solution = await self.solve_hcaptcha_logic(tries)
+                    if not solution:
+                        print("No solution result found for Hcaptcha")
+                        return False
+                except Exception as e:
+                    print(f"Solver Error: {e}")
                     return False
-            except Exception as e:
-                print(f"Solver Error: {e}")
-                return False
 
             # Verify Solution
             async with session.post(
@@ -281,12 +300,13 @@ class captchaClient:
                 },
             ) as verify_resp:
                 if verify_resp.status == 200:
-                    # Update balance may sometimes return `self.balance` as fallback if request fails
-                    # Hence we deduct 30 in advance here to take in consideration the points used for the solve.
-                    self.balance -= 30
-                    # We still attempt to fetch balance since some times if multiple tries was made,
-                    # Failed attempts may temporarily consume points, which will take some time to be refunded.
-                    await self.update_balance()
+                    if self.api and yescaptcha:
+                        # Update balance may sometimes return `self.balance` as fallback if request fails
+                        # Hence we deduct 30 in advance here to take in consideration the points used for the solve.
+                        self.balance -= 30
+                        # We still attempt to fetch balance since some times if multiple tries was made,
+                        # Failed attempts may temporarily consume points, which will take some time to be refunded.
+                        await self.update_balance()
                     return True
                 else:
                     error_text = await verify_resp.text()

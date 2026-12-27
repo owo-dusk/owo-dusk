@@ -14,21 +14,32 @@ the Free Software Foundation, either version 3 of the License, or
 
 <script lang="ts">
     import "../app.css";
-    import { ChartSpline, Settings, Menu, Sun, Moon, Siren, BookOpen } from "@lucide/svelte";
+    import {
+        ChartSpline,
+        Settings,
+        Menu,
+        Sun,
+        Moon,
+        Siren,
+        BookOpen,
+    } from "@lucide/svelte";
     import { page } from "$app/state";
     import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
     import { device } from "$lib/device.svelte";
     import { onMount } from "svelte";
-    
+
     import { Button } from "$lib/components/ui/button";
+    import { cnf } from "$lib/state.svelte";
+    import { captchaHandler } from "$lib/captcha.svelte";
+    import { start_stream } from "$lib/stream";
 
     let { children } = $props();
 
     const routes = [
         { path: "#/", label: "Dashboard", icon: ChartSpline },
         { path: "#/settings", label: "Settings", icon: Settings },
-        { path: "#/captcha", label: "Captcha", icon: Siren},
-        { path: "#/about", label: "About", icon: BookOpen}
+        { path: "#/captcha", label: "Captcha", icon: Siren },
+        { path: "#/about", label: "About", icon: BookOpen },
     ];
 
     let currentRoute = $derived(page.url.hash || "#/");
@@ -45,7 +56,6 @@ the Free Software Foundation, either version 3 of the License, or
     const initEngine = async (engine: any) => {
         await loadSlim(engine);
         await loadTextShape(engine);
-
     };
 
     /*
@@ -118,14 +128,14 @@ the Free Software Foundation, either version 3 of the License, or
             },
             shape: {
                 type: "character",
-                    options: {
-                        character: {
-                            value: ["O", "W"],
-                            font: "Verdana",
-                            style: "",
-                            weight: "400"
-                    }
-                }
+                options: {
+                    character: {
+                        value: ["O", "W"],
+                        font: "Verdana",
+                        style: "",
+                        weight: "400",
+                    },
+                },
             },
             size: {
                 value: { min: 8, max: 12 },
@@ -136,10 +146,14 @@ the Free Software Foundation, either version 3 of the License, or
             },
         },
     });
+
     onMount(async () => {
         await particlesInit(initEngine);
         paticlesInitialized = true;
 
+        cnf.full_update();
+        captchaHandler.fetch_captcha_details();
+        start_stream();
     });
 </script>
 
@@ -149,11 +163,15 @@ the Free Software Foundation, either version 3 of the License, or
 
 <div class="h-screen w-screen flex flex-col bg-background text-foreground">
     <!-- Header Navigation -->
-    <header class="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-md flex justify-around">
+    <header
+        class="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur-md flex justify-around"
+    >
         <div class="container flex h-14 items-center justify-between px-4">
-            
             <!-- owodusk logo -->
-            <a href="#/" class="font-bold text-xl hover:opacity-80 transition-opacity">
+            <a
+                href="#/"
+                class="font-bold text-xl hover:opacity-80 transition-opacity"
+            >
                 OwO-Dusk
             </a>
 
@@ -163,7 +181,9 @@ the Free Software Foundation, either version 3 of the License, or
                     {@const Icon = item.icon}
                     <Button
                         href={item.path}
-                        variant={currentRoute === item.path ? "secondary" : "ghost"}
+                        variant={currentRoute === item.path
+                            ? "secondary"
+                            : "ghost"}
                         size="sm"
                         class="gap-2"
                     >
@@ -187,7 +207,11 @@ the Free Software Foundation, either version 3 of the License, or
                 <DropdownMenu.Root>
                     <DropdownMenu.Trigger>
                         {#snippet child({ props })}
-                            <Button onclick={toggleMode} variant="outline" size="icon">
+                            <Button
+                                onclick={toggleMode}
+                                variant="outline"
+                                size="icon"
+                            >
                                 <Sun
                                     class="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all! dark:scale-0 dark:-rotate-90"
                                 />
@@ -196,7 +220,12 @@ the Free Software Foundation, either version 3 of the License, or
                                 />
                                 <span class="sr-only">Toggle theme</span>
                             </Button>
-                            <Button {...props} variant="ghost" size="icon" aria-label="Toggle Menu">
+                            <Button
+                                {...props}
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Toggle Menu"
+                            >
                                 <Menu class="h-5 w-5" />
                             </Button>
                         {/snippet}
@@ -218,7 +247,6 @@ the Free Software Foundation, either version 3 of the License, or
                     </DropdownMenu.Content>
                 </DropdownMenu.Root>
             </div>
-
         </div>
     </header>
 

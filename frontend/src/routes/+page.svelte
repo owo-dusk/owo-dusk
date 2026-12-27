@@ -37,9 +37,9 @@ the Free Software Foundation, either version 3 of the License, or
 
     import Chat from "$lib/components/custom/chat.svelte";
 
-    import { ChartData } from "$lib/state.svelte";
+    import { cnf } from "$lib/state.svelte";
 
-    const dashboard = new ChartData();
+    const dashboard = cnf;
 
     // We reuse this across the dashboard,
     const glassCard =
@@ -87,40 +87,43 @@ the Free Software Foundation, either version 3 of the License, or
     ]);
 
     interface ResourceMetric {
-		label: string;
-		icon: any;
-		percent: number;
-		display: string;
-		gradient: string;
-	}
+        label: string;
+        icon: any;
+        percent: number;
+        display: string;
+        gradient: string;
+    }
 
     const resources = $derived<ResourceMetric[]>([
-		{
-			label: 'Battery',
-			icon: Battery,
-			percent: dashboard.systemData.battery ?? 0,
-			display:
-				dashboard.systemData.battery != null
-					? `${dashboard.systemData.battery}%`
-					: 'N/A',
-			gradient: 'from-emerald-500 to-chart-2',
-		},
-		{
-			label: 'CPU',
-			icon: Cpu,
-			percent: dashboard.systemData.cpu ?? 0,
+        {
+            label: "Battery",
+            icon: Battery,
+            percent: dashboard.systemData.battery ?? 0,
+            display:
+                dashboard.systemData.battery != null
+                    ? `${dashboard.systemData.battery}%`
+                    : "N/A",
+            gradient: "from-emerald-500 to-chart-2",
+        },
+        {
+            label: "CPU",
+            icon: Cpu,
+            percent: dashboard.systemData.cpu ?? 0,
             // CPU load takes some time, will need to look for a good way to avoid this wait
-			display: dashboard.systemData?.cpu == 0 ? "loading.." : `${dashboard.systemData.cpu}%`,
-			gradient: 'from-secondary to-primary',
-		},
-		{
-			label: 'RAM',
-			icon: MemoryStick,
-			percent: dashboard.systemData.memory ?? 0,
-			display: `${dashboard.systemData.memory ?? 0}%`,
-			gradient: 'from-chart-1 to-chart-3',
-		},
-	]);
+            display:
+                dashboard.systemData?.cpu == 0
+                    ? "loading.."
+                    : `${dashboard.systemData.cpu}%`,
+            gradient: "from-secondary to-primary",
+        },
+        {
+            label: "RAM",
+            icon: MemoryStick,
+            percent: dashboard.systemData.memory ?? 0,
+            display: `${dashboard.systemData.memory ?? 0}%`,
+            gradient: "from-chart-1 to-chart-3",
+        },
+    ]);
 
     const chartData = $derived(
         dashboard.cowoncyData.map((d) => ({
@@ -146,9 +149,18 @@ the Free Software Foundation, either version 3 of the License, or
     }*/
 
     $effect(() => {
-        dashboard.update_time();
-        dashboard.start_stream();
+        // technically we can put this on on_mount.
+        if (!dashboard._updated) {
+            dashboard.full_update();
+        }
+
+        // soo this uhh passes return of update_time to effect so that those return gets called
+        // as cleanup of effect...? My brain still cannot understand why that happens
+        // but if a simple return key is enough to ensure no duplicate counters stays, I suppose its fine.
+        // or should I just not bother with this and use on_mount...? well both works lol!
+        return dashboard.update_time();
     });
+
 
     let scrollContainer: HTMLDivElement | undefined = $state();
     let isAtBottom = $state(true);
@@ -319,7 +331,6 @@ the Free Software Foundation, either version 3 of the License, or
                     />
                 </button>
             </div>
-
 
             <div class="flex h-full w-full items-center justify-around">
                 <div class="grid w-full grid-cols-3 gap-2">

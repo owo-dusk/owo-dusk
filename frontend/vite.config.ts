@@ -35,6 +35,7 @@ export default defineConfig({
 		hmr: {
 			// development port
 			clientPort: 5173
-		}
+		},
+		allowedHosts: ["owobot.com", "example.com"]
 	}
 });

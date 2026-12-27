@@ -71,6 +71,7 @@ class Website:
         self.refreshInterval = expected_fetch(d, "refreshInterval", int)
         self.password = expected_fetch(d, "password", str)
         self.enableHost = expected_fetch(d, "enableHost", bool)
+        self.captchaSolves = expected_fetch(d, "allowCaptchaSolves", bool)
 
 
 class Database:
